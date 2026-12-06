@@ -325,7 +325,7 @@ un porta v[F]oz de tu pa[C]labra
 yo quiero trab[G]ajar
 e[F]n tu o[C]bra  [C7]
 CORO:
-//Yo qu[F]iero se Señor
+//Yo qu[F]iero ser Señor
 un instrum[G]ento que uti[Em]lices 
 para hablar
 toma mi me[Am]nte y tamb[Dm]ien 
@@ -1850,7 +1850,7 @@ su vida p[C]or sal[G]var//
 //[C]a este mundo, q[G]ue anda perdido, 
 [D]y sin p[Em]az//
 ZAMPOÑA Em D GUITARRA Em D)
-//[D]Sigue[Em]lo, s[D]ígue[Em]lo, 
+//[C]Sigue[G]lo, s[C]ígue[G]lo, 
 [C]si tu lo encuentras en e[G]ste dia, 
 [D]sígue[Em]lo//
 ZAMPOÑA: D, G  GUITARRA: Em D 	
@@ -2103,8 +2103,9 @@ Introduccion(guitarra-quena)
 [C]ven que quiere salv[G]arte a ti
 [Am]ven que te quiere p[Em]erdonar
 
-//[F]Cristo tellama te llama hoy hoy
-[C]tienes recibir a Je[G]sús en tu cora[Am]zón //
+//[F]Cristo te llama hoy
+[C]tienes que recibir a Je[G]sús 
+en tu cora[Am]zón //
 `
 },
 {
