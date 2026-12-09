@@ -55,6 +55,7 @@ const btnTuerca = document.getElementById("btnTuerca");
 const controlesEstilo = document.getElementById("controles-estilo");
 const btnAnadirRepertorioMenu = document.getElementById("btnAnadirRepertorioMenu");
 const btnBuscarWeb = document.getElementById("btnBuscarWeb");
+const toastCompartir = document.getElementById("toastCompartir");
 
 // Acceso a las canciones desde window
 const canciones = window.canciones;
@@ -677,6 +678,259 @@ window.addEventListener('popstate', () => {
 });
 
 document.getElementById("btnImprimir").onclick = () => window.print();
+
+function obtenerTonalidadActual() {
+    const tonalidadEnTitulo = String(cancionActual?.titulo || "").match(/\(([A-G][#b]?m?)\)/i);
+    if (tonalidadEnTitulo) return transponer(tonalidadEnTitulo[1], tonoBase);
+
+    const acordeVisible = songContainer.querySelector(".chords span")?.textContent.trim();
+    if (acordeVisible) return acordeVisible;
+
+    const acordeOriginal = String(cancionActual?.letra || "").match(/\[([A-G][#b]?(?:m|maj|min|dim|aug)?\d*)\]/i);
+    return acordeOriginal ? transponer(acordeOriginal[1], tonoBase) : "No indicada";
+}
+
+let temporizadorToastCompartir;
+
+function mostrarAvisoCompartir(mensaje) {
+    window.clearTimeout(temporizadorToastCompartir);
+    toastCompartir.textContent = mensaje;
+    toastCompartir.classList.add("is-visible");
+    temporizadorToastCompartir = window.setTimeout(() => {
+        toastCompartir.classList.remove("is-visible");
+    }, 3000);
+}
+
+function esDispositivoMovilOTablet() {
+    const userAgent = navigator.userAgent || "";
+    return /Android|iPhone|iPad|iPod|Mobile|Tablet|Windows Phone/i.test(userAgent)
+        || (/Macintosh/i.test(userAgent) && navigator.maxTouchPoints > 1);
+}
+
+function envolverTextoCanvas(contexto, texto, anchoMaximo) {
+    const palabras = texto.split(/\s+/);
+    const lineas = [];
+    let linea = "";
+    palabras.forEach(palabra => {
+        const prueba = linea ? `${linea} ${palabra}` : palabra;
+        if (linea && contexto.measureText(prueba).width > anchoMaximo) {
+            lineas.push(linea);
+            linea = palabra;
+        } else {
+            linea = prueba;
+        }
+    });
+    if (linea) lineas.push(linea);
+    return lineas;
+}
+
+function generarCanvasCancion() {
+    const padding = 28;
+    const escalaBase = 2.5;
+    const rectContenedor = songContainer.getBoundingClientRect();
+    const anchoContenido = Math.max(songContainer.scrollWidth, songContainer.clientWidth, 320);
+    const altoContenido = Math.max(songContainer.scrollHeight, songContainer.clientHeight);
+    const anchoLogico = anchoContenido + padding * 2;
+    const canvas = document.createElement("canvas");
+    const contextoMedida = canvas.getContext("2d");
+    if (!contextoMedida) throw new Error("No se pudo crear el contexto de dibujo.");
+
+    const titulo = String(cancionActual.titulo || tituloCancion.textContent || "Canto").trim();
+    const estiloTitulo = getComputedStyle(tituloCancion);
+    const tamanoTitulo = Math.max(parseFloat(estiloTitulo.fontSize) || 16, 22);
+    const fuenteTitulo = `${estiloTitulo.fontWeight} ${tamanoTitulo}px ${estiloTitulo.fontFamily}`;
+    contextoMedida.font = fuenteTitulo;
+    const lineasTitulo = envolverTextoCanvas(contextoMedida, titulo, anchoContenido);
+    const altoTitulo = Math.max(lineasTitulo.length, 1) * (tamanoTitulo * 1.3);
+    const yTonalidad = padding + altoTitulo + 8;
+    const yContenido = yTonalidad + 30;
+
+    let desplazamientoAcumulado = 0;
+    let limiteInferiorAnterior = 0;
+    const filasCancion = Array.from(songContainer.querySelectorAll(".linea")).map(linea => {
+        const rectLinea = linea.getBoundingClientRect();
+        const yOriginal = rectLinea.top - rectContenedor.top + songContainer.scrollTop;
+        let yFila = yOriginal + desplazamientoAcumulado;
+        if (limiteInferiorAnterior && yFila < limiteInferiorAnterior + 4) {
+            yFila = limiteInferiorAnterior + 4;
+            desplazamientoAcumulado = yFila - yOriginal;
+        }
+
+        const letra = linea.querySelector(".letras");
+        const acordes = Array.from(linea.querySelectorAll(".chords span")).map(elemento => ({
+            elemento,
+            rect: elemento.getBoundingClientRect(),
+            estilo: getComputedStyle(elemento)
+        }));
+        const textos = Array.from(linea.querySelectorAll("span, .letras"))
+            .filter(elemento => (elemento.classList.contains("letras") || !elemento.querySelector("span")) && elemento.textContent.length)
+            .map(elemento => ({
+                elemento,
+                rect: elemento.getBoundingClientRect(),
+                estilo: getComputedStyle(elemento)
+            }));
+
+        let yLetra = null;
+        let yAcordes = null;
+        let limiteInferiorFila = yFila;
+        if (letra && acordes.length) {
+            const rectLetra = letra.getBoundingClientRect();
+            const estiloLetra = getComputedStyle(letra);
+            const paddingSuperiorLetra = parseFloat(estiloLetra.paddingTop) || 0;
+            const altoAcorde = Math.max(...acordes.map(acorde => (parseFloat(acorde.estilo.fontSize) || 16) * 1.2));
+            const desfaseAcorde = Math.min(...acordes.map(acorde => acorde.rect.top - rectLinea.top));
+            const yLetraOriginal = yFila + rectLetra.top - rectLinea.top + paddingSuperiorLetra;
+            yAcordes = yFila + desfaseAcorde;
+            yLetra = Math.max(yLetraOriginal, yAcordes + altoAcorde + 5);
+            const estiloAcordeLetra = getComputedStyle(letra);
+            const altoLetra = parseFloat(estiloAcordeLetra.lineHeight) || (parseFloat(estiloAcordeLetra.fontSize) || 16) * 1.25;
+            limiteInferiorFila = Math.max(yAcordes + altoAcorde, yLetra + altoLetra);
+        } else {
+            textos.forEach(texto => {
+                const paddingLetra = texto.elemento.classList.contains("letras")
+                    ? parseFloat(texto.estilo.paddingTop) || 0
+                    : 0;
+                const yTexto = yFila + texto.rect.top - rectLinea.top + paddingLetra;
+                const altoTexto = parseFloat(texto.estilo.lineHeight) || (parseFloat(texto.estilo.fontSize) || 16) * 1.25;
+                limiteInferiorFila = Math.max(limiteInferiorFila, yTexto + altoTexto);
+            });
+        }
+
+        limiteInferiorAnterior = limiteInferiorFila;
+        return { linea, rectLinea, yFila, yLetra, yAcordes, acordes, textos, limiteInferiorFila };
+    });
+
+    const altoDibujado = filasCancion.length
+        ? Math.max(altoContenido, ...filasCancion.map(fila => fila.limiteInferiorFila))
+        : altoContenido;
+    const altoLogico = yContenido + altoDibujado + padding;
+    const escala = Math.min(
+        escalaBase,
+        16000 / Math.max(anchoLogico, altoLogico),
+        Math.sqrt(40000000 / (anchoLogico * altoLogico))
+    );
+
+    canvas.width = Math.ceil(anchoLogico * escala);
+    canvas.height = Math.ceil(altoLogico * escala);
+    const contexto = canvas.getContext("2d");
+    if (!contexto) throw new Error("No se pudo preparar la imagen de la canción.");
+    contexto.scale(escala, escala);
+    contexto.textBaseline = "top";
+
+    contexto.fillStyle = "#EEF6FF";
+    contexto.fillRect(0, 0, anchoLogico, altoLogico);
+    contexto.fillStyle = "#FFFFFF";
+    if (typeof contexto.roundRect === "function") {
+        contexto.beginPath();
+        contexto.roundRect(10, 10, anchoLogico - 20, altoLogico - 20, 16);
+        contexto.fill();
+    } else {
+        contexto.fillRect(10, 10, anchoLogico - 20, altoLogico - 20);
+    }
+
+    contexto.font = fuenteTitulo;
+    contexto.fillStyle = estiloTitulo.color;
+    lineasTitulo.forEach((linea, index) => {
+        contexto.fillText(linea, padding, padding + index * tamanoTitulo * 1.3);
+    });
+
+    contexto.font = "600 16px system-ui, sans-serif";
+    contexto.fillStyle = "#126FC2";
+    contexto.fillText(`Tonalidad: ${obtenerTonalidadActual()}`, padding, yTonalidad);
+
+    const dibujarTexto = ({ elemento, rect, estilo }, y) => {
+        contexto.font = `${estilo.fontStyle} ${estilo.fontWeight} ${estilo.fontSize} ${estilo.fontFamily}`;
+        contexto.fillStyle = estilo.color;
+        const x = padding + rect.left - rectContenedor.left + songContainer.scrollLeft;
+        contexto.fillText(elemento.textContent, x, yContenido + y);
+    };
+
+    filasCancion.forEach(fila => {
+        if (fila.yLetra !== null) {
+            fila.acordes.forEach(acorde => {
+                const yAcorde = fila.yAcordes + acorde.rect.top - fila.rectLinea.top;
+                dibujarTexto(acorde, yAcorde);
+            });
+            dibujarTexto({
+                elemento: fila.linea.querySelector(".letras"),
+                rect: fila.linea.querySelector(".letras").getBoundingClientRect(),
+                estilo: getComputedStyle(fila.linea.querySelector(".letras"))
+            }, fila.yLetra);
+            return;
+        }
+
+        fila.textos.forEach(texto => {
+            const paddingLetra = texto.elemento.classList.contains("letras")
+                ? parseFloat(texto.estilo.paddingTop) || 0
+                : 0;
+            const y = fila.yFila + texto.rect.top - fila.rectLinea.top + paddingLetra;
+            dibujarTexto(texto, y);
+        });
+    });
+
+    return canvas;
+}
+
+function crearBlobPNG(canvas) {
+    return new Promise((resolve, reject) => {
+        canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error("El navegador no pudo codificar la imagen PNG."));
+        }, "image/png");
+    });
+}
+
+function descargarImagenCancion(blob) {
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = "corario-cancion.png";
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    mostrarAvisoCompartir("Imagen PNG descargada: corario-cancion.png");
+}
+
+async function compartirCancionActual() {
+    if (!cancionActual) return;
+
+    try {
+        const canvas = generarCanvasCancion();
+        const blob = await crearBlobPNG(canvas);
+
+        if (esDispositivoMovilOTablet()
+            && typeof File === "function"
+            && typeof navigator.share === "function"
+            && typeof navigator.canShare === "function") {
+            const archivo = new File([blob], "corario-cancion.png", { type: "image/png" });
+            try {
+                if (navigator.canShare({ files: [archivo] })) {
+                    await navigator.share({
+                        title: String(cancionActual.titulo || tituloCancion.textContent || "Canto"),
+                        files: [archivo]
+                    });
+                    return;
+                }
+            } catch (error) {
+                if (error.name === "AbortError") return;
+                console.error("No se pudo compartir el archivo PNG.", error);
+            }
+        }
+
+        descargarImagenCancion(blob);
+    } catch (error) {
+        console.error("No se pudo generar o descargar el PNG de la canción.", error);
+        mostrarAvisoCompartir("No se pudo generar la imagen de la canción.");
+    }
+}
+
+document.getElementById("btnCompartir").addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (controlesEstilo.classList.contains("mostrar")) controlesEstilo.classList.remove("mostrar");
+    void compartirCancionActual();
+});
 
 function ejecutarBusqueda() {
     sugerencias.classList.remove("visible");
