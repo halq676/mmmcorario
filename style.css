@@ -1158,3 +1158,596 @@ h2 {
     margin-top: 10px;
     text-align: left;    /* O center, según tu diseño */
 }
+
+/* --- Interfaz unificada y navegación inferior --- */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    background: #EEF6FF;
+    color: #1F2937;
+}
+
+#buscador-container,
+.listado-header,
+#listaCanciones,
+#listaRepertorio,
+#song-container,
+.offline-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+header {
+    background: linear-gradient(135deg, #1A94FF 0%, #1E88E5 100%);
+    box-shadow: 0 8px 24px rgba(30, 136, 229, 0.18);
+}
+
+main {
+    width: 100%;
+    padding: 18px 16px calc(104px + env(safe-area-inset-bottom));
+}
+
+#pantallaCategorias > h2 {
+    margin: 0 0 14px !important;
+    color: #1F2937;
+    font-size: 1.25rem;
+    line-height: 1.3 !important;
+}
+
+#buscador-container {
+    width: 100%;
+}
+
+#buscador,
+#buscadorListado {
+    min-width: 0;
+    max-width: 100%;
+    border-color: #D7E5F5;
+    border-radius: 14px;
+    color: #111827;
+    box-shadow: 0 3px 12px rgba(31, 41, 55, 0.05);
+}
+
+#btnBuscar {
+    background: #1E88E5;
+    box-shadow: 0 5px 14px rgba(30, 136, 229, 0.18);
+}
+
+#categorias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+#categorias button {
+    min-width: 0;
+    min-height: 72px;
+    padding: 12px 8px;
+    border: 1px solid #DCEBFA;
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: #1F2937;
+    box-shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
+    overflow-wrap: anywhere;
+}
+
+#categorias button:hover,
+#categorias button.activo {
+    background: #E8F4FF;
+    border-color: #1A94FF;
+    color: #126FC2;
+    box-shadow: 0 6px 16px rgba(26, 148, 255, 0.12);
+}
+
+#pantallaListado,
+#pantallaRepertorio,
+#pantallaLetra,
+#pantallaOffline {
+    padding: 16px;
+    border: 1px solid #E1ECF7;
+    border-radius: 18px;
+    background: #FFFFFF;
+    box-shadow: 0 6px 20px rgba(31, 41, 55, 0.06);
+}
+
+#btnVolverCategorias,
+#btnVolverListado,
+#btnVolver {
+    border: 0;
+    border-radius: 12px;
+    background: #1E88E5;
+    color: #FFFFFF;
+    box-shadow: none;
+}
+
+#pantallaListado h2,
+#pantallaRepertorio h2,
+#tituloCancion {
+    color: #1F2937;
+}
+
+.buscador-listado,
+.buscador-listado-wrapper {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+#listaCanciones {
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+#listaCanciones li,
+#listaRepertorio li {
+    min-width: 0;
+    max-width: 100%;
+    border: 1px solid #E5EDF6;
+    border-radius: 14px;
+    background: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(31, 41, 55, 0.045);
+    overflow-wrap: anywhere;
+}
+
+#listaCanciones li {
+    flex-wrap: nowrap;
+}
+
+#listaCanciones li span,
+#listaRepertorio li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#listaCanciones li::before,
+#listaRepertorio li::before {
+    color: #1E88E5;
+}
+
+#pantallaLetra {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.header-cancion {
+    align-items: stretch;
+}
+
+.header-top {
+    flex-wrap: nowrap;
+}
+
+#btnTuerca {
+    position: static !important;
+    width: 42px;
+    height: 42px;
+    overflow: visible;
+    border-radius: 14px;
+    background: #E8F4FF;
+    color: #1E88E5;
+    box-shadow: none;
+}
+
+#menu-estilo {
+    z-index: 2002;
+    overflow: visible;
+}
+
+#controles-estilo {
+    position: fixed;
+    top: auto;
+    right: max(16px, calc((100vw - 960px) / 2 + 16px));
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: min(300px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    z-index: 2003;
+    border: 1px solid #E1ECF7;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(17, 24, 39, 0.16);
+    overflow: visible;
+}
+
+#pantallaLetra,
+#pantallaLetra .header-cancion,
+#pantallaLetra .header-top,
+#pantallaLetra .header-title-row,
+#pantallaLetra #menu-estilo,
+#pantallaLetra #btnTuerca {
+    overflow: visible;
+}
+
+.controles-tono,
+.controles-tono button {
+    overflow: visible;
+}
+
+.controles-tono button {
+    transition: background-color 0.2s ease;
+}
+
+.controles-tono button:hover,
+.controles-tono button:active {
+    transform: none;
+}
+
+#pantallaLetra #menu-estilo {
+    z-index: 2002;
+}
+
+#controles-estilo[hidden],
+#controles-estilo > [hidden] {
+    display: none !important;
+}
+
+#controles-estilo select {
+    min-width: 0;
+    border-color: #D7E5F5;
+    border-radius: 10px;
+    background: #FFFFFF;
+}
+
+.btn-anadir-repertorio-menu,
+.btn-buscar-web {
+    border-radius: 11px;
+}
+
+#song-container {
+    border: 1px solid #E5EDF6;
+    border-radius: 16px;
+    color: #111827;
+    box-shadow: 0 4px 14px rgba(31, 41, 55, 0.05);
+    overflow-wrap: anywhere;
+}
+
+.chords {
+    color: #126FC2;
+}
+
+.bottom-nav {
+    position: fixed;
+    z-index: 1001;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 960px);
+    min-height: 70px;
+    margin: 0 auto;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    border: 1px solid #E2EEFC;
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    background: #FFFFFF;
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.bottom-nav-item {
+    display: flex;
+    min-width: 0;
+    min-height: 50px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 3px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #64748B;
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.bottom-nav-item.is-active,
+.bottom-nav-item[aria-current="page"] {
+    background: #E8F4FF;
+    color: #1E88E5;
+    font-weight: 600;
+}
+
+.bottom-nav-item:not(.is-active):not([aria-current="page"]):hover {
+    background: #F3F8FE;
+    color: #1E88E5;
+}
+
+.bottom-nav-item:focus-visible {
+    outline: 2px solid rgba(30, 136, 229, 0.45);
+    outline-offset: 1px;
+}
+
+.bottom-nav-item.is-active:focus-visible,
+.bottom-nav-item[aria-current="page"]:focus-visible {
+    background: #E8F4FF;
+    color: #1E88E5;
+}
+
+.bottom-nav-item:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.bottom-nav-icon {
+    font-size: 1.25rem;
+    line-height: 1.15;
+}
+
+@media (max-width: 480px) {
+    main {
+        padding: 14px 12px calc(100px + env(safe-area-inset-bottom));
+    }
+
+    #pantallaListado,
+    #pantallaRepertorio,
+    #pantallaLetra,
+    #pantallaOffline {
+        padding: 14px;
+    }
+
+    #categorias {
+        gap: 10px;
+    }
+
+    #categorias button {
+        min-height: 66px;
+        font-size: 0.92rem;
+    }
+
+    #listaCanciones li {
+        padding: 12px;
+    }
+
+    #controles-estilo {
+        width: min(300px, calc(100vw - 32px));
+    }
+}
+
+@media (max-height: 520px) {
+    #controles-estilo {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    #controles-estilo label {
+        font-size: 13px;
+    }
+
+    #controles-estilo select {
+        padding: 5px;
+        margin-top: 3px;
+    }
+
+    .btn-anadir-repertorio-menu,
+    .btn-buscar-web {
+        padding: 8px;
+    }
+}
+
+@media print {
+    .bottom-nav {
+        display: none;
+    }
+}
+
+.repertorio-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+#btnNuevaCarpeta,
+#btnVolverCarpetas {
+    min-height: 42px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: #1E88E5;
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#tituloCarpetaRepertorio {
+    margin: 12px 0 !important;
+    color: #1F2937;
+    font-size: 1.15rem;
+}
+
+#listaRepertorio > .carpeta-repertorio-item,
+#listaRepertorio > .cancion-repertorio-item {
+    gap: 10px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #E1ECF7;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(31, 41, 55, 0.06);
+}
+
+#listaRepertorio > .carpeta-repertorio-item::before,
+#listaRepertorio > .cancion-repertorio-item::before {
+    content: none;
+    margin: 0;
+}
+
+.carpeta-repertorio-abrir,
+.cancion-repertorio-abrir {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    gap: 10px;
+    padding: 8px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: #1F2937;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.carpeta-repertorio-icono {
+    flex: 0 0 auto;
+    color: #1E88E5;
+    font-size: 1.35rem;
+}
+
+.carpeta-repertorio-nombre,
+.cancion-repertorio-titulo {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #1F2937;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.carpeta-repertorio-contador,
+.cancion-repertorio-tonalidad {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: #E8F4FF;
+    color: #126FC2;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.carpeta-repertorio-acciones {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+}
+
+.carpeta-repertorio-acciones button {
+    padding: 7px 8px;
+    border: 1px solid #DCEBFA;
+    border-radius: 9px;
+    background: #F8FBFF;
+    color: #315A83;
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+
+.cancion-repertorio-abrir {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.btn-eliminar-repertorio {
+    flex: 0 0 auto;
+}
+
+.dialogo-repertorio {
+    width: min(420px, calc(100vw - 32px));
+    max-width: 100%;
+    padding: 22px;
+    border: 1px solid #E1ECF7;
+    border-radius: 18px;
+    background: #FFFFFF;
+    color: #1F2937;
+    box-shadow: 0 18px 48px rgba(17, 24, 39, 0.2);
+}
+
+.dialogo-repertorio::backdrop {
+    background: rgba(15, 23, 42, 0.42);
+}
+
+.dialogo-repertorio h2 {
+    margin: 0 0 10px !important;
+    color: #1F2937;
+    font-size: 1.2rem;
+}
+
+.dialogo-repertorio p {
+    margin: 0 0 16px;
+    color: #64748B;
+}
+
+.dialogo-repertorio label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.dialogo-repertorio select {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border: 1px solid #D7E5F5;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #1F2937;
+    font: inherit;
+}
+
+#btnNuevaCarpetaDialogo {
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: #1E88E5;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dialogo-repertorio-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.dialogo-repertorio-acciones button {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #E8F4FF;
+    color: #126FC2;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#btnConfirmarDialogoRepertorio {
+    background: #1E88E5;
+    color: #FFFFFF;
+}
+
+@media (max-width: 480px) {
+    .carpeta-repertorio-acciones {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .carpeta-repertorio-acciones button {
+        white-space: nowrap;
+    }
+
+    .dialogo-repertorio {
+        padding: 18px;
+    }
+}

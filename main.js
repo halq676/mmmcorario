@@ -31,6 +31,15 @@ const pantallaRepertorio = document.getElementById("pantallaRepertorio");
 const listaRepertorio = document.getElementById("listaRepertorio");
 const btnVolverListado = document.getElementById("btnVolverListado");
 const contadorRepertorio = document.getElementById("contadorRepertorio");
+const btnNuevaCarpeta = document.getElementById("btnNuevaCarpeta");
+const btnVolverCarpetas = document.getElementById("btnVolverCarpetas");
+const tituloCarpetaRepertorio = document.getElementById("tituloCarpetaRepertorio");
+const dialogoGuardarRepertorio = document.getElementById("dialogoGuardarRepertorio");
+const cancionDialogoRepertorio = document.getElementById("cancionDialogoRepertorio");
+const selectCarpetaDestino = document.getElementById("selectCarpetaDestino");
+const btnNuevaCarpetaDialogo = document.getElementById("btnNuevaCarpetaDialogo");
+const btnCancelarDialogoRepertorio = document.getElementById("btnCancelarDialogoRepertorio");
+const btnConfirmarDialogoRepertorio = document.getElementById("btnConfirmarDialogoRepertorio");
 
 const tituloCancion = document.getElementById("tituloCancion");
 const songContainer = document.getElementById("song-container");
@@ -50,16 +59,60 @@ const btnBuscarWeb = document.getElementById("btnBuscarWeb");
 // Acceso a las canciones desde window
 const canciones = window.canciones;
 
+const marcaVistaInternaCorario = "__corarioVistaInterna";
+
+function registrarVistaInterna() {
+    if (history.state?.[marcaVistaInternaCorario]) return;
+    history.pushState({
+        ...(history.state || {}),
+        [marcaVistaInternaCorario]: true
+    }, "", location.href);
+}
+
 
 // =========================================================
 // == LÓGICA DEL REPERTORIO ==
 // =========================================================
 
-// Obtener el repertorio de LocalStorage o un array vacío si no existe
-let repertorio = JSON.parse(localStorage.getItem('repertorioCoros')) || [];
+const claveRepertorio = "repertorioCoros";
+const claveCarpetasRepertorio = "repertorioCarpetas";
+
+function leerDatosRepertorio(clave) {
+    const valor = localStorage.getItem(clave);
+    if (valor === null) return null;
+    try {
+        return JSON.parse(valor);
+    } catch (error) {
+        console.error(`No se pudo leer ${clave} desde localStorage.`, error);
+        return null;
+    }
+}
+
+function generarIdCarpeta() {
+    return `carpeta-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+const repertorioGuardado = leerDatosRepertorio(claveRepertorio);
+let repertorio = Array.isArray(repertorioGuardado)
+    ? [...new Set(repertorioGuardado.filter(id => typeof id === "string" && id.trim()))]
+    : [];
+const carpetasGuardadas = leerDatosRepertorio(claveCarpetasRepertorio);
+let carpetasRepertorio = Array.isArray(carpetasGuardadas)
+    ? carpetasGuardadas
+        .filter(carpeta => carpeta && typeof carpeta.nombre === "string" && Array.isArray(carpeta.canciones))
+        .map(carpeta => ({
+            id: typeof carpeta.id === "string" && carpeta.id ? carpeta.id : generarIdCarpeta(),
+            nombre: carpeta.nombre.trim(),
+            canciones: [...new Set(carpeta.canciones.filter(id => typeof id === "string" && id.trim()))]
+        }))
+        .filter(carpeta => carpeta.nombre)
+    : [];
+let carpetaActivaId = null;
+let cancionPendienteRepertorio = null;
 
 function guardarRepertorio() {
-    localStorage.setItem('repertorioCoros', JSON.stringify(repertorio));
+    localStorage.setItem(claveRepertorio, JSON.stringify(repertorio));
+    localStorage.setItem(claveCarpetasRepertorio, JSON.stringify(carpetasRepertorio));
     actualizarContadorRepertorio();
 }
 
@@ -67,67 +120,235 @@ function actualizarContadorRepertorio() {
     contadorRepertorio.textContent = ` (${repertorio.length} Coros)`;
 }
 
-/** * Función para añadir al repertorio. */
-function anadirAlRepertorio(idCancion) {
-    if (!repertorio.includes(idCancion)) {
-        repertorio.push(idCancion);
+function crearRegistroCarpeta(nombre, id = generarIdCarpeta()) {
+    return { id, nombre, canciones: [] };
+}
+
+function crearCarpetaRepertorio(nombre) {
+    const nombreLimpio = String(nombre || "").trim();
+    if (!nombreLimpio) {
+        alert("Escribe un nombre para la carpeta.");
+        return null;
+    }
+    if (carpetasRepertorio.some(carpeta => normalizarTexto(carpeta.nombre) === normalizarTexto(nombreLimpio))) {
+        alert("Ya existe una carpeta con ese nombre.");
+        return null;
+    }
+
+    const carpeta = crearRegistroCarpeta(nombreLimpio);
+    carpetasRepertorio.push(carpeta);
+    guardarRepertorio();
+    return carpeta;
+}
+
+function crearCarpetaGeneral() {
+    let carpeta = carpetasRepertorio.find(item => normalizarTexto(item.nombre) === "general");
+    if (!carpeta) {
+        carpeta = crearRegistroCarpeta("General", "general");
+        carpetasRepertorio.push(carpeta);
+    }
+    return carpeta;
+}
+
+function migrarRepertorioACarpetas() {
+    let cambiado = false;
+    if (carpetasRepertorio.length === 0) {
+        carpetasRepertorio.push(crearRegistroCarpeta("General", "general"));
+        cambiado = true;
+    }
+
+    const idsAsignados = new Set();
+    carpetasRepertorio.forEach(carpeta => {
+        carpeta.canciones.forEach(id => {
+            idsAsignados.add(id);
+            if (!repertorio.includes(id)) {
+                repertorio.push(id);
+                cambiado = true;
+            }
+        });
+    });
+
+    const sinCarpeta = repertorio.filter(id => !idsAsignados.has(id));
+    if (sinCarpeta.length) {
+        const general = crearCarpetaGeneral();
+        sinCarpeta.forEach(id => {
+            if (!general.canciones.includes(id)) general.canciones.push(id);
+        });
+        cambiado = true;
+    }
+
+    if (cambiado || localStorage.getItem(claveCarpetasRepertorio) === null) {
         guardarRepertorio();
     }
 }
 
-/** * Función para eliminar del repertorio. */
-function eliminarDelRepertorio(idCancion) {
-    repertorio = repertorio.filter(id => id !== idCancion);
-    guardarRepertorio();
-    
-    if (pantallaRepertorio.style.display === "block") {
-        // Si estoy en la pantalla de repertorio, renderizo la lista actualizada
-        renderizarRepertorio();
-    } else {
-        // Si estoy en el listado general, actualizo solo el listado
-        const filtroActivo = document.querySelector('#categorias button.activo')?.dataset.cat || "";
-        mostrarListado(buscador.value || filtroActivo); 
+function anadirAlRepertorio(idCancion, idCarpeta) {
+    const carpeta = carpetasRepertorio.find(item => item.id === idCarpeta);
+    if (!carpeta) {
+        alert("Selecciona una carpeta válida.");
+        return false;
     }
+    if (carpeta.canciones.includes(idCancion)) {
+        alert(`“${cancionActual?.titulo || idCancion}” ya está en “${carpeta.nombre}”.`);
+        return false;
+    }
+
+    carpeta.canciones.push(idCancion);
+    if (!repertorio.includes(idCancion)) repertorio.push(idCancion);
+    guardarRepertorio();
+    alert(`“${cancionActual?.titulo || idCancion}” se guardó en “${carpeta.nombre}”.`);
+    return true;
 }
 
-/** * Función para renderizar la pantalla del repertorio. */
+function eliminarDeCarpeta(idCancion, idCarpeta) {
+    const carpeta = carpetasRepertorio.find(item => item.id === idCarpeta);
+    if (!carpeta) return;
+    carpeta.canciones = carpeta.canciones.filter(id => id !== idCancion);
+    if (!carpetasRepertorio.some(item => item.canciones.includes(idCancion))) {
+        repertorio = repertorio.filter(id => id !== idCancion);
+    }
+    guardarRepertorio();
+    renderizarRepertorio();
+}
+
+function eliminarCarpetaRepertorio(idCarpeta) {
+    const carpeta = carpetasRepertorio.find(item => item.id === idCarpeta);
+    if (!carpeta || !confirm(`¿Eliminar la carpeta “${carpeta.nombre}”? Sus canciones se conservarán en otra carpeta.`)) return;
+
+    const restantes = carpetasRepertorio.filter(item => item.id !== idCarpeta);
+    let destino = restantes.find(item => normalizarTexto(item.nombre) === "general") || restantes[0];
+    if (!destino) {
+        destino = crearRegistroCarpeta("General", "general");
+        restantes.push(destino);
+    }
+    carpeta.canciones.forEach(id => {
+        if (!destino.canciones.includes(id)) destino.canciones.push(id);
+        if (!repertorio.includes(id)) repertorio.push(id);
+    });
+    carpetasRepertorio = restantes;
+    if (carpetaActivaId === idCarpeta) carpetaActivaId = null;
+    guardarRepertorio();
+    renderizarRepertorio();
+}
+
 function renderizarRepertorio() {
-    listaRepertorio.innerHTML = "";
-    
-    // Quitar 'activo' de cualquier botón de categoría
-    categorias.forEach(b => b.classList.remove('activo'));
-    if(btnRepertorio) btnRepertorio.classList.add('activo'); // Opcional: Marcar el botón Repertorio
-    
-    const cancionesRepertorio = repertorio
-        .map(id => canciones.find(c => (c.id || c.titulo) === id))
-        .filter(c => c); 
-        
-    if (cancionesRepertorio.length === 0) {
-        listaRepertorio.innerHTML = "<li class='lista-vacia'>Aún no tienes coros en tu repertorio. Añádelos desde el listado general.</li>";
+    registrarVistaInterna();
+    listaRepertorio.replaceChildren();
+
+    categorias.forEach(b => b.classList.remove("activo"));
+    if (btnRepertorio) btnRepertorio.classList.add("activo");
+
+    const carpetaActiva = carpetasRepertorio.find(item => item.id === carpetaActivaId);
+    if (carpetaActivaId && !carpetaActiva) carpetaActivaId = null;
+    const dentroDeCarpeta = Boolean(carpetaActiva);
+    btnVolverCarpetas.hidden = !dentroDeCarpeta;
+    btnNuevaCarpeta.hidden = dentroDeCarpeta;
+    tituloCarpetaRepertorio.hidden = !dentroDeCarpeta;
+
+    if (dentroDeCarpeta) {
+        tituloCarpetaRepertorio.textContent = carpetaActiva.nombre;
+        if (carpetaActiva.canciones.length === 0) {
+            const vacio = document.createElement("li");
+            vacio.className = "lista-vacia";
+            vacio.textContent = "Esta carpeta todavía no tiene canciones.";
+            listaRepertorio.appendChild(vacio);
+        }
+
+        carpetaActiva.canciones.forEach(idCancion => {
+            const cancion = canciones.find(item => String(item.id || item.titulo) === idCancion);
+            const li = document.createElement("li");
+            li.className = "cancion-repertorio-item";
+
+            const abrir = document.createElement("button");
+            abrir.type = "button";
+            abrir.className = "cancion-repertorio-abrir";
+            const titulo = document.createElement("span");
+            titulo.className = "cancion-repertorio-titulo";
+            titulo.textContent = cancion ? cancion.titulo : "Coro no disponible";
+            const tonalidad = document.createElement("span");
+            tonalidad.className = "cancion-repertorio-tonalidad";
+            const coincidenciaTono = cancion && (cancion.titulo.match(/\(([A-G][#b]?m?)\)\s*$/i) || cancion.letra.match(/\[([A-G][#b]?m?(?:\d+)?)\]/i));
+            tonalidad.textContent = `Tonalidad: ${coincidenciaTono ? coincidenciaTono[1] : "—"}`;
+            abrir.append(titulo, tonalidad);
+            abrir.disabled = !cancion;
+            abrir.onclick = () => {
+                if (cancion) mostrarCancion(cancion, true);
+            };
+
+            const quitar = document.createElement("button");
+            quitar.type = "button";
+            quitar.className = "btn-eliminar-repertorio";
+            quitar.textContent = "🗑️";
+            quitar.title = "Quitar de esta carpeta";
+            quitar.setAttribute("aria-label", `Quitar ${titulo.textContent} de ${carpetaActiva.nombre}`);
+            quitar.onclick = () => eliminarDeCarpeta(idCancion, carpetaActiva.id);
+
+            li.append(abrir, quitar);
+            listaRepertorio.appendChild(li);
+        });
+    } else {
+        if (carpetasRepertorio.length === 0) {
+            const vacio = document.createElement("li");
+            vacio.className = "lista-vacia";
+            vacio.textContent = "No hay carpetas. Crea una para organizar tu repertorio.";
+            listaRepertorio.appendChild(vacio);
+        }
+
+        carpetasRepertorio.forEach(carpeta => {
+            const li = document.createElement("li");
+            li.className = "carpeta-repertorio-item";
+
+            const abrir = document.createElement("button");
+            abrir.type = "button";
+            abrir.className = "carpeta-repertorio-abrir";
+            const icono = document.createElement("span");
+            icono.className = "carpeta-repertorio-icono";
+            icono.setAttribute("aria-hidden", "true");
+            icono.textContent = "▰";
+            const nombre = document.createElement("span");
+            nombre.className = "carpeta-repertorio-nombre";
+            nombre.textContent = carpeta.nombre;
+            const contador = document.createElement("span");
+            contador.className = "carpeta-repertorio-contador";
+            contador.textContent = `${carpeta.canciones.length} ${carpeta.canciones.length === 1 ? "canción" : "canciones"}`;
+            abrir.append(icono, nombre, contador);
+            abrir.onclick = () => {
+                carpetaActivaId = carpeta.id;
+                renderizarRepertorio();
+            };
+
+            const acciones = document.createElement("div");
+            acciones.className = "carpeta-repertorio-acciones";
+            const renombrar = document.createElement("button");
+            renombrar.type = "button";
+            renombrar.textContent = "Renombrar";
+            renombrar.onclick = () => {
+                const nombreNuevo = prompt("Nuevo nombre para la carpeta:", carpeta.nombre);
+                if (nombreNuevo === null) return;
+                const limpio = nombreNuevo.trim();
+                if (!limpio) {
+                    alert("El nombre de la carpeta no puede estar vacío.");
+                    return;
+                }
+                if (carpetasRepertorio.some(item => item.id !== carpeta.id && normalizarTexto(item.nombre) === normalizarTexto(limpio))) {
+                    alert("Ya existe una carpeta con ese nombre.");
+                    return;
+                }
+                carpeta.nombre = limpio;
+                guardarRepertorio();
+                renderizarRepertorio();
+            };
+            const eliminar = document.createElement("button");
+            eliminar.type = "button";
+            eliminar.textContent = "Eliminar";
+            eliminar.onclick = () => eliminarCarpetaRepertorio(carpeta.id);
+            acciones.append(renombrar, eliminar);
+
+            li.append(abrir, acciones);
+            listaRepertorio.appendChild(li);
+        });
     }
 
-    cancionesRepertorio.forEach(c => {
-        const idCancion = c.id || c.titulo;
-        const li = document.createElement("li");
-        
-        const tituloSpan = document.createElement("span");
-        tituloSpan.textContent = c.titulo;
-        tituloSpan.onclick = () => mostrarCancion(c, true); 
-        
-        const btnEliminar = document.createElement("button");
-        btnEliminar.textContent = "🗑️";
-        btnEliminar.className = "btn-eliminar-repertorio";
-        btnEliminar.title = "Eliminar del repertorio";
-        btnEliminar.onclick = (e) => {
-            e.stopPropagation(); 
-            eliminarDelRepertorio(idCancion);
-        };
-
-        li.appendChild(btnEliminar);
-        li.appendChild(tituloSpan);
-        listaRepertorio.appendChild(li);
-    });
-    
     pantallaListado.style.display = "none";
     pantallaLetra.style.display = "none";
     pantallaRepertorio.style.display = "block";
@@ -151,7 +372,77 @@ function normalizarTexto(texto) {
         .trim();
 }
 
+migrarRepertorioACarpetas();
+
+function actualizarOpcionesCarpetas(idSeleccionada) {
+    selectCarpetaDestino.replaceChildren();
+    carpetasRepertorio.forEach(carpeta => {
+        const opcion = document.createElement("option");
+        opcion.value = carpeta.id;
+        opcion.textContent = carpeta.nombre;
+        selectCarpetaDestino.appendChild(opcion);
+    });
+    if (idSeleccionada && carpetasRepertorio.some(carpeta => carpeta.id === idSeleccionada)) {
+        selectCarpetaDestino.value = idSeleccionada;
+    }
+}
+
+function abrirDialogoGuardarRepertorio(idCancion) {
+    const cancion = canciones.find(item => String(item.id || item.titulo) === idCancion);
+    if (!cancion) {
+        console.error(`No se encontró la canción ${idCancion} para guardarla en el repertorio.`);
+        alert("No se pudo encontrar esta canción.");
+        return;
+    }
+    cancionPendienteRepertorio = idCancion;
+    cancionDialogoRepertorio.textContent = cancion.titulo;
+    actualizarOpcionesCarpetas();
+    if (typeof dialogoGuardarRepertorio.showModal === "function") {
+        dialogoGuardarRepertorio.showModal();
+    } else {
+        dialogoGuardarRepertorio.setAttribute("open", "");
+    }
+}
+
+function cerrarDialogoGuardarRepertorio() {
+    if (typeof dialogoGuardarRepertorio.close === "function" && dialogoGuardarRepertorio.open) {
+        dialogoGuardarRepertorio.close();
+    } else {
+        dialogoGuardarRepertorio.removeAttribute("open");
+    }
+    cancionPendienteRepertorio = null;
+}
+
+btnNuevaCarpeta.onclick = () => {
+    const nombre = prompt("Nombre de la nueva carpeta:");
+    if (nombre === null) return;
+    const carpeta = crearCarpetaRepertorio(nombre);
+    if (carpeta) renderizarRepertorio();
+};
+
+btnVolverCarpetas.onclick = () => {
+    carpetaActivaId = null;
+    renderizarRepertorio();
+};
+
+btnNuevaCarpetaDialogo.onclick = () => {
+    const nombre = prompt("Nombre de la nueva carpeta:");
+    if (nombre === null) return;
+    const carpeta = crearCarpetaRepertorio(nombre);
+    if (carpeta) actualizarOpcionesCarpetas(carpeta.id);
+};
+
+btnCancelarDialogoRepertorio.onclick = cerrarDialogoGuardarRepertorio;
+
+btnConfirmarDialogoRepertorio.onclick = () => {
+    if (!cancionPendienteRepertorio) return;
+    if (anadirAlRepertorio(cancionPendienteRepertorio, selectCarpetaDestino.value)) {
+        cerrarDialogoGuardarRepertorio();
+    }
+};
+
 function mostrarListado(filtro = "", titulo = "Listado de canciones") {
+    registrarVistaInterna();
     tituloListado.textContent = titulo;
     filtroCategoriaListado = buscador.value.trim() ? "" : filtro;
     buscadorListado.value = "";
@@ -218,7 +509,7 @@ function mostrarCancion(cancion, desdeRepertorio) {
     cancionActual = cancion;
     vinoDesdeRepertorio = desdeRepertorio;
     if (!desdeRepertorio) posicionListado = window.scrollY;
-    history.pushState({ ...(history.state || {}), vistaCorario: 'letra' }, '', location.href);
+    registrarVistaInterna();
     tonoBase = 0;
     tituloCancion.textContent = cancion.titulo;
     renderizarLetra();
@@ -353,7 +644,6 @@ document.getElementById("bajar").onclick = () => {
 };
 
 document.getElementById("btnVolver").onclick = () => {
-    history.replaceState({ ...(history.state || {}), vistaCorario: null }, '', location.href);
     const headerAzul = document.querySelector('header');
     if (headerAzul) headerAzul.style.display = "block";
 
@@ -368,10 +658,15 @@ document.getElementById("btnVolver").onclick = () => {
 };
 
 window.addEventListener('popstate', () => {
-    if (pantallaLetra.style.display !== 'block') return;
+    const hayVistaInternaAbierta =
+        pantallaListado.style.display === 'block' ||
+        pantallaRepertorio.style.display === 'block' ||
+        pantallaLetra.style.display === 'block';
+    if (!hayVistaInternaAbierta) return;
 
     const headerAzul = document.querySelector('header');
     if (headerAzul) headerAzul.style.display = 'block';
+    controlesEstilo.classList.remove("mostrar");
     pantallaLetra.style.display = 'none';
     pantallaListado.style.display = 'none';
     pantallaRepertorio.style.display = 'none';
@@ -474,6 +769,7 @@ if (btnRepertorio) {
 
 if (btnVolverListado) {
     btnVolverListado.onclick = () => {
+        if (history.state?.[marcaVistaInternaCorario]) history.back();
         pantallaRepertorio.style.display = "none";
         pantallaListado.style.display = "none";
         pantallaLetra.style.display = "none";
@@ -486,6 +782,7 @@ if (btnVolverListado) {
 const btnVolverCategorias = document.getElementById("btnVolverCategorias");
 if (btnVolverCategorias) {
     btnVolverCategorias.onclick = () => {
+        if (history.state?.[marcaVistaInternaCorario]) history.back();
         pantallaRepertorio.style.display = "none";
         pantallaListado.style.display = "none";
         pantallaLetra.style.display = "none";
@@ -628,19 +925,11 @@ btnTuerca.onclick = () => {
 
     if (controlesEstilo.classList.contains("mostrar") && cancionActual) {
         const yaEnRepertorio = repertorio.includes(cancionActual.id || cancionActual.titulo);
-        btnAnadirRepertorioMenu.textContent = yaEnRepertorio ? "✔️ Añadido al Repertorio" : "+ Añadir al Repertorio";
+        btnAnadirRepertorioMenu.textContent = yaEnRepertorio ? "+ Añadir a otra carpeta" : "+ Añadir al Repertorio";
         btnAnadirRepertorioMenu.onclick = (e) => {
             e.stopPropagation();
-            const estaEnRepertorio = repertorio.includes(cancionActual.id || cancionActual.titulo);
-            if (estaEnRepertorio) {
-                eliminarDelRepertorio(cancionActual.id || cancionActual.titulo);
-                btnAnadirRepertorioMenu.textContent = "+ Añadir al Repertorio";
-            } else {
-                anadirAlRepertorio(cancionActual.id || cancionActual.titulo);
-                btnAnadirRepertorioMenu.textContent = "✔️ Añadido al Repertorio";
-                renderizarRepertorio();
-            }
             controlesEstilo.classList.remove("mostrar");
+            abrirDialogoGuardarRepertorio(String(cancionActual.id || cancionActual.titulo));
         };
         btnBuscarWeb.onclick = (e) => {
             e.stopPropagation();
