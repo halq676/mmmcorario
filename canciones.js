@@ -1199,6 +1199,33 @@ el rostro d[C]el salv[Am]ador
 Coro:
 `
 },
+{
+titulo: "Quiero ser como Jesus (C)",
+categoria: "especiales",
+letra: `
+CORO:
+Quiero s[C]er como Je[Am]sus
+[F]ir a predicar [G]a cualquier 
+lugar
+quiero s[C]er como Je[Am]sus
+e i[F]r a do[G]nde El ma[C]nde
+
+A[F]mar como El ama, se[C]ntir 
+como El siente, hab[F]larle 
+al perdido, que no sabe de Ee[G]eel,
+CORO:
+Se[F]guir su ejemplo, ser f[C]iel
+instrumento, lle[F]var el mensaje
+de la gran salva[G]cion.
+
+Y ora[F]re por las almas perdidas,
+y ofren[C]dare para los misioneros,
+tambien i[F]re hasta el fin 
+de la tierra
+para hablar de su amo[G]oor.
+CORO:
+`
+},
 
 {
  titulo: "Orando sin cesar (204) (E)",

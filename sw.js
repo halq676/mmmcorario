@@ -1,4 +1,4 @@
-const CACHE_NAME = 'corario-v12.0.37';
+const CACHE_NAME = 'corario-v12.0.38';
 
 const urlsToCache = [
   './',
