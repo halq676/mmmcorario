@@ -3543,5 +3543,154 @@ estando juntos es m[F]ucho me[C]jor//
 Quenas:
 `
 },
+{
+titulo: "Misionero quiero ser (D)",
+categoria: "misioneros",
+letra: `
+Arpergiado guitarra zampoñas: D A G A D
+
+[D]Misionero quiero s[A]er aunque 
+[G]la vejez lle[D]gare 
+y la fuerza juve[A]nil poco a 
+[G]poco se ter[D]mina 
+aunque la piel se a[A]rrugue 
+y mis ojos se nu[Bm]blare
+
+[F#m]misionero quiero s[G]eee[A]er 
+[D]muchos quieren esa p[A]az 
+esa p[G]az que nunca m[D]uere 
+que viva en su s[A]er el per[G]fecto 
+amor de c[D]risto
+que viva en su s[A]er el perfecto 
+amor de c[Bm]risto
+Que no h[F#m]aya incompren[G]sio[A]on…, 
+incompren[D]sión
+Zampoña: D A G A D
+`
+},
+{
+titulo: "Fue en la cruz (Am)",
+categoria: "santa-cena",
+letra: `
+Intro: F G Am F C G F G Am F G Am
+[Am]Fue en la c[C]ruz quien 
+por t[Am]i
+[F]dando su v[G]ida por m[Am]i
+murio y r[C]esuci[Am]to
+s[F]iempre por l[G]a etern[Am]idad
+Coro:
+//Estando a[F]hi
+Jesus prome[C]tio, un hermoso 
+hogar
+por ti vol[G]vera, por mi vo[Am]lvera
+[F]no habra mas ll[G]anto y do[Am]lor//
+Intro:
+Si estas ca[C]nsado de v[Am]er
+[F]tanto d[G]olor y mal[Am]dad
+la es[C]peranza es Je[Am]sus
+[F]El te d[G]ara prote[Am]cción
+Coro:
+Mi dulce h[C]ogar cele[Am]stial
+[F]donde p[G]odre conte[Am]mplar
+el rostro d[C]el salv[Am]ador
+[F]cerca del m[G]ar de cri[am]stal
+Coro:
+`
+},
+{
+ titulo: "Todo lo cambiaste (Bm)",
+ categoria: "evangelisticos",
+ letra: `
+ PUNTEADO
+Todo lo camb[Bm]iaste Señor
+Todo lo has camb[Em]iado
+Has transform[A]ado mi vida 
+por comp[D]leto
+Y la tris[G]teza en alegría 
+Tu camb[F#]iaste
+Mi corazón también mis 
+pensam[Bm]ientos
+
+Como me ha cambiado su amor
+todo transfor[Em]mado
+ya no estoy s[A]olo Tu siempre 
+estas con m[D]igo
+estas tan c[G]erca que hasta 
+puedo sent[F#]irte
+por sus caminos Jesús quiere 
+lle[Bm]varme
+CORO
+//que cambio tan b[A]ueno,
+Que cambio tan b[Bm]ueno,
+Que cambio tan b[A]ueno 
+hiciste tu Jes[Bm]ús//
+PUNTEDO
+`
+},
+{
+ titulo: "Vestido de blanco (Dm)",
+ categoria: "sepelio",
+ letra: `
+Intro: Gm C F Dm Gm C F Dm
+N[Gm]unca te alejes de m[C]i
+[F]nunca te separes de m[Dm]i
+[Gm]que sin Ti me siento mo[C]rir
+[F]sin ti no puedo vi[Dm]vir
+
+[Gm]Mira que las fuerzas del m[C]al
+[F]mi alma la quiere aso[Dm]lar
+[Gm]pero si Tu estas junto a m[C]i
+[F]mi alma victoria ten[Dm]dra
+y l[Am]uego cantare una ca[A#]nción
+una canc[Dm]ion en Tu 
+pr[C]esencia Señor
+una canc[A#]ion de amor y p[Dm]az
+
+Una canción que salga
+muy de[C]ntro del corazón
+de muy de[A#]ntro del corazón
+y de mi alma h[Dm]oy
+Coro:
+Vestido de blanco quiero es[A#]tar
+[C]alla en tu presencia Se[Dm]ñor
+vestido de blanco quiero an[A#]dar
+[C]alla en tu ciudad Se[Dm]ñor
+Vestido de blanco quiero es[A#]tar
+[C]alla en tu presencia Se[Dm]ñor
+//nunca te ol[A#]vides de mi,
+que yo qui[C]ero cantar,
+cancion ce[Dm]lestial//
+nunca te ol[A#]vides [Am]   [Gm]   [F]
+de m[C]i 
+oh D[Dm]ios
+`
+},
+{
+titulo: "Mujer virtuosa (Am)",
+categoria: "dia-de-la-madre",
+letra: `
+Guitarra transportada 3er espacio
+ZAMPOÑA: C G
+GUITARRA: Am C G Em
+Con[Am]fiando vive en su Crea[C]dor
+El mundo gira a su alrede[G]dor
+Se[Dm]gura está de su gran a[Em]mor
+Es sabia fuerte, hermosa f[Am]lor
+
+Muchos ojos la pueden v[C]er
+Solo Dios puede enten[G]der
+[Dm]Llena está de su crea[Em]ción
+Dando frutos de bendi[Am]ción
+
+// Mu[C]jer, mu[G]jer virtuosa, fiel
+Va[C]lioso ru[G]bí,
+Tesoro amado de mi Se[Am]ñor//
+
+(ZAMPOÑA y vuelve a empezar)
+
+2da vez: //  //zampoña: tesoro amado de mi Señor//  //
+
+`
+},
 
 ];
